@@ -47,6 +47,22 @@ venue network, or anything else personal.
 
 The Pi is `ssh paperhat` (user `pi`, passwordless sudo, hostname `zero`).
 
+## The master token
+
+The master token deletes any artifact. The server generates it the first time
+it starts and stores it only on the Pi, in
+`/var/lib/hackathon-radiator/master-token` (mode 600, owned by `pi`). It is
+Joel's; never print it into the repo, a commit message, the `/skill` document
+or anything served over HTTP. To use it:
+
+    MASTER=$(ssh paperhat cat /var/lib/hackathon-radiator/master-token)
+    curl http://zero.local/artifacts                      # find the id
+    curl -X DELETE http://zero.local/artifacts/<id> -H "X-Token: $MASTER"
+
+Deleting that file and restarting the service issues a new one. Participants'
+own tokens are stored only as SHA-256 hashes, so they cannot be recovered; the
+master token is the way to remove an artifact whose owner lost theirs.
+
 ## The Pi, and why the code looks the way it does
 
 - Raspberry Pi **Zero 2 W: 512 MB RAM**, 32-bit Raspberry Pi OS trixie,
@@ -77,11 +93,11 @@ The Pi is `ssh paperhat` (user `pi`, passwordless sudo, hostname `zero`).
 
 ## Known issues
 
-- **Boot takes about 4 minutes, 3 of them wasted.** `cmdline.txt` on the Pi has
-  an `ip=192.168.7.2::...:usb0:off` parameter left over from the USB gadget
-  setup; the initramfs waits 180 s for a `usb0` link that isn't there. Removing
-  that parameter should fix it (not done yet: it needs Joel's go-ahead and a
-  reboot to verify).
+- Boot takes about a minute to the server and 80 seconds to the first slide.
+  It used to take 4 minutes: a leftover `ip=...usb0` parameter in the Pi's
+  `/boot/firmware/cmdline.txt` made the initramfs wait 180 s for a USB network
+  link. It was removed on 2026-12-10 (original kept beside it as
+  `cmdline.txt.before-ip-removal`). USB gadget networking is no longer relied on.
 - A client can reach the Pi over IPv4 or IPv6, so the per-address cooldown may
   see one laptop as two addresses. Accepted under the honor system.
 - Chromium's GPU process fails to start on this Pi (it wants GLES 3) and falls
