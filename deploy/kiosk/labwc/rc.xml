@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core><decoration>client</decoration></core>
+  <windowRules>
+    <windowRule identifier="*" serverDecoration="no"><action name="Maximize"/></windowRule>
+  </windowRules>
+  <keyboard><default/></keyboard>
+</labwc_config>

@@ -1,0 +1,11 @@
+[Unit]
+Description=Show boot progress and IP address on the e-paper display
+# No ordering after the network: the first screen should appear as early as possible.
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/bin/show-ip.py
+
+[Install]
+WantedBy=multi-user.target

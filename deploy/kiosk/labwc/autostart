@@ -1,0 +1,1 @@
+/opt/hackathon-radiator/deploy/kiosk/browser.sh >"$HOME/.cache/radiator-kiosk.log" 2>&1 &

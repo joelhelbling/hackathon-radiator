@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hackathon Radiator</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;
+    padding: 0 8vw; color: #fdf6ec; background: #17120f;
+    font-family: system-ui, "DejaVu Sans", sans-serif;
+    /* radiator fins */
+    background-image: repeating-linear-gradient(90deg, transparent 0 5.2vw, rgba(255, 122, 46, .07) 5.2vw 6vw);
+  }
+  .eyebrow { font-size: 2.2vw; letter-spacing: .32em; text-transform: uppercase; color: #ff7a2e; font-weight: 700; }
+  h1 { font-size: 7.4vw; line-height: 1.02; margin: 1.6vw 0 3.4vw; font-weight: 800; letter-spacing: -.02em; }
+  p { font-size: 2.7vw; margin: 0 0 1.6vw; color: #d9cbbb; }
+  .command {
+    display: inline-block; align-self: flex-start; margin: .6vw 0 3vw; padding: 1.5vw 2.4vw;
+    font: 700 3.7vw/1.2 "DejaVu Sans Mono", ui-monospace, monospace; white-space: nowrap;
+    color: #17120f; background: #ff7a2e; border-radius: 1vw;
+  }
+  .command::before { content: "$ "; opacity: .5; }
+  .command::after { content: "▍"; margin-left: .2em; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .small { font-size: 2.1vw; color: #a8998a; }
+</style>
+</head>
+<body>
+  <div class="eyebrow">Hackathon Radiator</div>
+  <h1>This screen shows<br>what you make.</h1>
+  <p>Give your agent this command, then tell it what to put up here:</p>
+  <div class="command">{{ skill_command }}</div>
+  <p class="small">One HTML page or one image &middot; it joins the rotation in seconds</p>
+</body>
+</html>

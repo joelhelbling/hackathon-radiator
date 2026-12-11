@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Hackathon Radiator kiosk
+Comment=A bare compositor and a full-screen browser showing the radiator
+Exec=/opt/hackathon-radiator/deploy/kiosk/session.sh
+Type=Application
+DesktopNames=labwc;wlroots
