@@ -33,6 +33,20 @@ else
   echo "name: already IPv4 only"
 fi
 
+# --- no USB gadget network
+# The Pi was first set up with USB networking (usb0, 192.168.7.x). That range
+# can overlap the venue Wi-Fi's, and then the Pi answers some Wi-Fi laptops down
+# the USB cable instead, so they cannot reach it. SSH over Wi-Fi replaced it.
+CMDLINE=/boot/firmware/cmdline.txt
+if grep -q "g_ether" $CMDLINE; then
+  [ -f $CMDLINE.before-radiator ] || cp $CMDLINE $CMDLINE.before-radiator
+  sed -i -E 's/ modules-load=dwc2,g_ether//' $CMDLINE
+  echo "usb network: will no longer load at boot (original saved as $CMDLINE.before-radiator)"
+fi
+if [ -e /sys/class/net/usb0 ]; then
+  modprobe -r g_ether && echo "usb network: switched off"
+fi
+
 # --- the kiosk: log in automatically, straight into our session
 install -m 644 $APP/deploy/kiosk/radiator-kiosk.desktop /usr/share/wayland-sessions/
 [ -f $LIGHTDM.before-radiator ] || cp $LIGHTDM $LIGHTDM.before-radiator

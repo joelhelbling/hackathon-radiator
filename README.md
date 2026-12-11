@@ -21,12 +21,16 @@ the screen, and the exact commands. The short version:
 ```sh
 TOKEN=$(openssl rand -hex 16)          # 32 hex characters; keep it to delete later
 
-curl -X POST http://zero.local/artifacts \
+curl -4 -X POST http://zero.local/artifacts \
   -H "X-Token: $TOKEN" \
   -F "file=@slide.html" -F "title=What we built" -F "author=Your name"
 
-curl -X DELETE http://zero.local/artifacts/<id> -H "X-Token: $TOKEN"
+curl -4 -X DELETE http://zero.local/artifacts/<id> -H "X-Token: $TOKEN"
 ```
+
+The `-4` is there because the Pi answers to `zero.local` over IPv4 only. Without
+it everything still works, but macOS waits five seconds per request looking for
+an IPv6 address.
 
 ## The rules
 

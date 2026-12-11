@@ -98,8 +98,15 @@ master token is the way to remove an artifact whose owner lost theirs.
   `/boot/firmware/cmdline.txt` made the initramfs wait 180 s for a USB network
   link. It was removed on 2026-12-10 (original kept beside it as
   `cmdline.txt.before-ip-removal`). USB gadget networking is no longer relied on.
-- A client can reach the Pi over IPv4 or IPv6, so the per-address cooldown may
-  see one laptop as two addresses. Accepted under the honor system.
+- **`zero.local` is IPv4 only, on purpose** (`deploy/setup-pi.sh` configures
+  avahi). When the Pi also advertised its IPv6 addresses, some participants'
+  agents could not connect unless forced to IPv4. The cost: avahi cannot say
+  "there is no IPv6 address", so macOS waits 5 s for one on every lookup unless
+  the client asks for IPv4 only. That is why every documented command is
+  `curl -4`. The server itself still listens on both families.
+- The USB gadget network (`usb0`, 192.168.7.x) is switched off by
+  `setup-pi.sh`. That range overlapped the venue Wi-Fi's /22, so the Pi would
+  have answered Wi-Fi laptops in 192.168.7.x down the USB cable.
 - Chromium's GPU process fails to start on this Pi (it wants GLES 3) and falls
   back to software rendering. It works; heavy animation will be slow.
 - When verifying the projector with `grim` over SSH, a black screenshot usually
