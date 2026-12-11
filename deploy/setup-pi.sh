@@ -18,6 +18,21 @@ systemctl enable --quiet hackathon-radiator.service
 systemctl restart hackathon-radiator.service
 echo "server: restarted"
 
+# --- the name: zero.local must resolve to IPv4 only
+# The Pi picks up IPv6 addresses from the network and would advertise those too.
+# Many clients try IPv6 first, and on some laptops those addresses are not
+# reachable, so `curl http://zero.local/...` failed unless forced with -4.
+AVAHI=/etc/avahi/avahi-daemon.conf
+[ -f $AVAHI.before-radiator ] || cp $AVAHI $AVAHI.before-radiator
+before=$(md5sum < $AVAHI)
+sed -i -E 's/^#?use-ipv6=.*/use-ipv6=no/; s/^#?publish-aaaa-on-ipv4=.*/publish-aaaa-on-ipv4=no/' $AVAHI
+if [ "$before" != "$(md5sum < $AVAHI)" ]; then
+  systemctl restart avahi-daemon
+  echo "name: now advertising IPv4 only (original saved as $AVAHI.before-radiator)"
+else
+  echo "name: already IPv4 only"
+fi
+
 # --- the kiosk: log in automatically, straight into our session
 install -m 644 $APP/deploy/kiosk/radiator-kiosk.desktop /usr/share/wayland-sessions/
 [ -f $LIGHTDM.before-radiator ] || cp $LIGHTDM $LIGHTDM.before-radiator
