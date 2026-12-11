@@ -74,3 +74,17 @@ The Pi is `ssh paperhat` (user `pi`, passwordless sudo, hostname `zero`).
   first two).
 - Joel likes small, explained steps and plain language; he is a Ruby person
   reading Python.
+
+## Known issues
+
+- **Boot takes about 4 minutes, 3 of them wasted.** `cmdline.txt` on the Pi has
+  an `ip=192.168.7.2::...:usb0:off` parameter left over from the USB gadget
+  setup; the initramfs waits 180 s for a `usb0` link that isn't there. Removing
+  that parameter should fix it (not done yet: it needs Joel's go-ahead and a
+  reboot to verify).
+- A client can reach the Pi over IPv4 or IPv6, so the per-address cooldown may
+  see one laptop as two addresses. Accepted under the honor system.
+- Chromium's GPU process fails to start on this Pi (it wants GLES 3) and falls
+  back to software rendering. It works; heavy animation will be slow.
+- When verifying the projector with `grim` over SSH, a black screenshot usually
+  means it was taken mid-fade. Take another.
