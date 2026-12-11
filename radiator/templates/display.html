@@ -100,6 +100,10 @@
       return;
     }
     build = slide.build;
+    if (current && slide.id === current.id) {        // nothing else to show: leave it be
+      timer = setTimeout(advance, slide.seconds * 1000);
+      return;
+    }
     const ok = await swap(slide);
     current = slide;
     timer = setTimeout(advance, ok ? slide.seconds * 1000 : 1000);   // broken image: move on

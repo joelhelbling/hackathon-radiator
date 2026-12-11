@@ -14,7 +14,9 @@ while true; do
       "$PROFILE/Default/Preferences"
   fi
   echo "$(date) starting chromium"
-  chromium --kiosk "$URL" \
+  # --no-memcheck (first, it belongs to Raspberry Pi's launcher script) skips its
+  # "not recommended with less than 1GB of RAM" dialog, which would wait for a click.
+  chromium --no-memcheck --kiosk "$URL" \
     --user-data-dir="$PROFILE" \
     --ozone-platform=wayland \
     --no-first-run --noerrdialogs --disable-infobars \
