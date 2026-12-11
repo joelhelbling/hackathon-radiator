@@ -1,0 +1,6 @@
+#!/bin/sh
+# NetworkManager runs this on every network change (interface, event).
+# Keep the advertised address in step with the one the Wi-Fi hands out.
+case "$2" in
+  up|dhcp4-change|connectivity-change) /opt/hackathon-radiator/deploy/publish-name.sh ;;
+esac

@@ -164,7 +164,7 @@ def create_app(config=None, clock=time.time, rng=random):
                              now=now)
         body = describe(artifact)
         body["message"] = "Accepted. It will appear on the projector within a slide or two."
-        body["delete"] = "curl -4 -X DELETE -H 'X-Token: %s' %s" % (token, body["url"])
+        body["delete"] = "curl -X DELETE -H 'X-Token: %s' %s" % (token, body["url"])
         return jsonify(body), 201
 
     def too_large(kind, limit):

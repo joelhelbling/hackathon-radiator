@@ -98,12 +98,15 @@ master token is the way to remove an artifact whose owner lost theirs.
   `/boot/firmware/cmdline.txt` made the initramfs wait 180 s for a USB network
   link. It was removed on 2026-12-10 (original kept beside it as
   `cmdline.txt.before-ip-removal`). USB gadget networking is no longer relied on.
-- **`zero.local` is IPv4 only, on purpose** (`deploy/setup-pi.sh` configures
-  avahi). When the Pi also advertised its IPv6 addresses, some participants'
-  agents could not connect unless forced to IPv4. The cost: avahi cannot say
-  "there is no IPv6 address", so macOS waits 5 s for one on every lookup unless
-  the client asks for IPv4 only. That is why every documented command is
-  `curl -4`. The server itself still listens on both families.
+- **How `zero.local` is advertised is deliberate; read `deploy/publish-name.sh`
+  before touching it.** Advertising the Pi's real IPv6 addresses broke some
+  participants' agents (they had to force IPv4). Advertising IPv4 alone made
+  macOS wait 5 s per lookup for an IPv6 answer. The fix is two hand-published
+  records: the IPv4 address and its IPv4-mapped IPv6 form. avahi's own address
+  publishing is off (`publish-addresses=no`), so if `/etc/avahi/hosts` lacks
+  the `# radiator` lines the name will not resolve at all. A NetworkManager
+  dispatcher script rewrites them when the address changes. The server itself
+  listens on both families.
 - The USB gadget network (`usb0`, 192.168.7.x) is switched off by
   `setup-pi.sh`. That range overlapped the venue Wi-Fi's /22, so the Pi would
   have answered Wi-Fi laptops in 192.168.7.x down the USB cable.

@@ -47,17 +47,12 @@ ownership, and the only way to delete the artifact later, so save it.
 TOKEN=$(openssl rand -hex 16)
 echo "$TOKEN" > .radiator-token     # keep it; you need it to delete
 
-curl -4 -X POST {{ base }}/artifacts \
+curl -X POST {{ base }}/artifacts \
   -H "X-Token: $TOKEN" \
   -F "file=@slide.html" \
   -F "title=What we built" \
   -F "author=Your name"
 ```
-
-Keep the `-4`. This server is reachable over IPv4 only, and without `-4` some
-systems (macOS especially) pause for five seconds on every request while they
-look for an IPv6 address that does not exist. If you use another HTTP client,
-tell it to prefer IPv4, or expect that pause.
 
 `title` and `author` are optional (80 characters each) and are shown in a
 corner while your artifact is up. The same command works for an image:
@@ -72,7 +67,7 @@ A successful post returns `201` and JSON like this:
   "kind": "html",
   "url": "{{ base }}/artifacts/3f9a1c2e",
   "message": "Accepted. It will appear on the projector within a slide or two.",
-  "delete": "curl -4 -X DELETE -H 'X-Token: ...' {{ base }}/artifacts/3f9a1c2e"
+  "delete": "curl -X DELETE -H 'X-Token: ...' {{ base }}/artifacts/3f9a1c2e"
 }
 ```
 
@@ -82,7 +77,7 @@ Tell your person the `id`, and that it is now in the rotation. You can open the
 ## Delete or revise an artifact
 
 ```sh
-curl -4 -X DELETE {{ base }}/artifacts/<id> -H "X-Token: $TOKEN"
+curl -X DELETE {{ base }}/artifacts/<id> -H "X-Token: $TOKEN"
 ```
 
 You need the token the artifact was posted with. There is no edit: to revise,

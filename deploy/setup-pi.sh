@@ -18,20 +18,19 @@ systemctl enable --quiet hackathon-radiator.service
 systemctl restart hackathon-radiator.service
 echo "server: restarted"
 
-# --- the name: zero.local must resolve to IPv4 only
-# The Pi picks up IPv6 addresses from the network and would advertise those too.
-# Many clients try IPv6 first, and on some laptops those addresses are not
-# reachable, so `curl http://zero.local/...` failed unless forced with -4.
+# --- the name: zero.local resolves to IPv4, instantly (see publish-name.sh for why)
 AVAHI=/etc/avahi/avahi-daemon.conf
 [ -f $AVAHI.before-radiator ] || cp $AVAHI $AVAHI.before-radiator
 before=$(md5sum < $AVAHI)
-sed -i -E 's/^#?use-ipv6=.*/use-ipv6=no/; s/^#?publish-aaaa-on-ipv4=.*/publish-aaaa-on-ipv4=no/' $AVAHI
+# avahi publishes nothing about its own addresses; publish-name.sh supplies the two records.
+sed -i -E 's/^#?use-ipv6=.*/use-ipv6=no/; s/^#?publish-aaaa-on-ipv4=.*/publish-aaaa-on-ipv4=yes/; s/^#?publish-addresses=.*/publish-addresses=no/' $AVAHI
+install -m 755 $APP/deploy/50-radiator-name /etc/NetworkManager/dispatcher.d/50-radiator-name
 if [ "$before" != "$(md5sum < $AVAHI)" ]; then
   systemctl restart avahi-daemon
-  echo "name: now advertising IPv4 only (original saved as $AVAHI.before-radiator)"
-else
-  echo "name: already IPv4 only"
+  echo "name: avahi reconfigured (original saved as $AVAHI.before-radiator)"
 fi
+$APP/deploy/publish-name.sh
+echo "name: $(grep -c '# radiator$' /etc/avahi/hosts) address records published for $(hostname).local"
 
 # --- no USB gadget network
 # The Pi was first set up with USB networking (usb0, 192.168.7.x). That range
